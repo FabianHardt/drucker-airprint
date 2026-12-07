@@ -1,0 +1,29 @@
+name: Samsung AirPrint
+version: "0.1.0"
+slug: samsung_airprint
+description: AirPrint bridge for the Samsung Xpress C410W (CUPS + Samsung ULD via qemu)
+url: https://github.com/FabianHardt/drucker-airprint
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: services
+boot: auto
+host_network: true
+webui: "http://[HOST]:[PORT:631]/"
+ports:
+  631/tcp: 631
+options:
+  printer_uri: "socket://DRUCKER-IP:9100"
+  printer_name: Samsung_C410
+  printer_description: Samsung Xpress C410W
+  page_size: A4
+  mdns_hostname: homeassistant-print
+  log_level: warn
+schema:
+  printer_uri: str
+  printer_name: "match(^[A-Za-z0-9_-]+$)"
+  printer_description: str
+  page_size: list(A4|Letter)
+  mdns_hostname: "match(^[a-z0-9-]+$)"
+  log_level: list(warn|info|debug)

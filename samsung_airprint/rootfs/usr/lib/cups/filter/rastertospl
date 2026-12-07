@@ -1,0 +1,6 @@
+#!/bin/sh
+BIN=/opt/smfp-common/printer/bin/rastertospl
+if [ "$(uname -m)" = x86_64 ]; then
+    exec "$BIN" "$@"
+fi
+exec /usr/bin/qemu-x86_64-static -0 rastertospl "$BIN" "$@"
