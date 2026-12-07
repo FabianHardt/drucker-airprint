@@ -20,6 +20,8 @@ options:
   page_size: A4
   mdns_hostname: homeassistant-print
   log_level: warn
+  report_supply_levels: true
+  retry_failed_jobs: false
 schema:
   printer_uri: str
   printer_name: "match(^[A-Za-z0-9_-]+$)"
@@ -27,3 +29,5 @@ schema:
   page_size: list(A4|Letter)
   mdns_hostname: "match(^[a-z0-9-]+$)"
   log_level: list(warn|info|debug)
+  report_supply_levels: bool
+  retry_failed_jobs: bool

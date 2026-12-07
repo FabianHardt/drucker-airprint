@@ -39,6 +39,8 @@ iPhone/Mac ──AirPrint (IPP, PDF/URF)──▶ HA-Add-on: CUPS ─▶ pdftora
 | `page_size` | `A4` | Standardformat |
 | `mdns_hostname` | `homeassistant-print` | Eigener mDNS-Hostname, kollidiert so nicht mit `homeassistant.local` |
 | `log_level` | `warn` | CUPS-Loglevel (`info`/`debug` zur Fehlersuche) |
+| `report_supply_levels` | `true` | Tonerstände per SNMP an iPhone/CUPS melden. `false` hängt `snmp=false` an die URI, z. B. bei falschen „Toner leer“-Warnungen durch Fremd- oder nachgefüllten Toner. |
+| `retry_failed_jobs` | `false` | `true`: CUPS wiederholt fehlgeschlagene Jobs (`retry-job`, Achtung Mehrfachdrucke). `false`: Job wird abgebrochen (`abort-job`). |
 
 CUPS-Weboberfläche (nur lesend, Jobs ansehen): `http://homeassistant.local:631/`.
 
@@ -59,11 +61,13 @@ docker run --rm -v /tmp/sap:/data samsung-airprint:test
   `announced as … on <iface>` muss das LAN-Interface nennen. Vom Mac aus:
   `dns-sd -B _universal._sub._ipp._tcp local.`
 - **Job hängt / Fehler im Filter:** `log_level: debug` setzen und das Add-on-Log prüfen.
+- **Kurze „Toner leer“-Meldung am iPhone:** kommt aus den SNMP-Füllständen des Druckers. Sie ist bei
+  nachgefülltem Toner oft falsch und kann mit `report_supply_levels: false` abgeschaltet werden.
 - **`toner-empty-error`:** Der Drucker meldet das per IPP, druckt per RAW/9100 aber trotzdem.
   Die Queue geht direkt über Port 9100 und ist davon nicht betroffen.
 - Ränder: Der Drucker hat ca. 4 mm unbedruckbaren Rand.
-- **Mehrfachdrucke:** Bei `socket://`-URIs hängt das Add-on automatisch `?waiteof=false` an, und die
-  Queue bricht fehlgeschlagene Jobs ab, statt sie zu wiederholen (`abort-job`). Ein Verbindungsfehler
+- **Mehrfachdrucke:** Bei `socket://`-URIs hängt das Add-on automatisch `waiteof=false` an, und die
+  Queue bricht fehlgeschlagene Jobs ab, statt sie zu wiederholen (`retry_failed_jobs: false`). Ein Verbindungsfehler
   am Jobende führt so nicht mehr zu bis zu 6 identischen Ausdrucken. Der Jobverlauf bleibt 1 Tag
   erhalten (`http://homeassistant.local:631/jobs?which_jobs=all`).
 
