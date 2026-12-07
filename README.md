@@ -63,3 +63,21 @@ docker run --rm -v /tmp/sap:/data samsung-airprint:test
   Die Queue geht direkt über Port 9100 und ist davon nicht betroffen.
 - Ränder: Der Drucker hat ca. 4 mm unbedruckbaren Rand.
 
+
+## Lizenz & Hinweise
+
+Der Code in diesem Repository steht unter der [MIT-Lizenz](LICENSE).
+
+**Samsung Unified Linux Driver (ULD):** Der Treiber ist proprietäre Software von Samsung/HP und
+unterliegt deren Endbenutzer-Lizenzvertrag (EULA). Er ist **nicht** Teil dieses Repositories und
+fällt nicht unter die MIT-Lizenz. Beim Bauen des Images wird er direkt von HP heruntergeladen.
+Wer das Add-on baut, muss die EULA selbst akzeptieren und einhalten. Sie liegt im ULD-Archiv
+unter `uld/noarch/license/eula.txt`.
+
+Die EULA verbietet die Weitergabe des Treibers. **Bitte keine vorgebauten Images mit dem
+Treiber veröffentlichen** (z. B. auf Docker Hub oder ghcr.io). Home Assistant baut das Add-on
+lokal auf dem eigenen Gerät.
+
+**Marken:** Samsung ist eine Marke der Samsung Electronics Co., Ltd., AirPrint eine Marke der
+Apple Inc. Dieses Projekt ist nicht mit Samsung, HP oder Apple verbunden und wird von ihnen
+weder unterstützt noch geprüft.
