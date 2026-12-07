@@ -62,4 +62,8 @@ docker run --rm -v /tmp/sap:/data samsung-airprint:test
 - **`toner-empty-error`:** Der Drucker meldet das per IPP, druckt per RAW/9100 aber trotzdem.
   Die Queue geht direkt über Port 9100 und ist davon nicht betroffen.
 - Ränder: Der Drucker hat ca. 4 mm unbedruckbaren Rand.
+- **Mehrfachdrucke:** Bei `socket://`-URIs hängt das Add-on automatisch `?waiteof=false` an, und die
+  Queue bricht fehlgeschlagene Jobs ab, statt sie zu wiederholen (`abort-job`). Ein Verbindungsfehler
+  am Jobende führt so nicht mehr zu bis zu 6 identischen Ausdrucken. Der Jobverlauf bleibt 1 Tag
+  erhalten (`http://homeassistant.local:631/jobs?which_jobs=all`).
 

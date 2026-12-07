@@ -51,11 +51,22 @@ for _ in $(seq 30); do
     sleep 1
 done
 
+# If the printer resets the RAW connection instead of closing it, waiteof makes the
+# socket backend report a retryable error and CUPS reprints the whole job (up to 5x).
+if [[ "$PRINTER_URI" == socket://* && "$PRINTER_URI" != *waiteof=* ]]; then
+    if [[ "$PRINTER_URI" == *\?* ]]; then
+        PRINTER_URI="${PRINTER_URI}&waiteof=false"
+    else
+        PRINTER_URI="${PRINTER_URI%/}/?waiteof=false"
+    fi
+fi
+
 lpadmin -x "$PRINTER_NAME" 2>/dev/null || true
 lpadmin -p "$PRINTER_NAME" -E \
     -D "$PRINTER_DESC" -L "Home Assistant" \
     -v "$PRINTER_URI" -P "$PPD" \
     -o printer-is-shared=true \
+    -o printer-error-policy=abort-job \
     -o PageSize="$PAGE_SIZE" -o media="$PAGE_SIZE"
 lpadmin -d "$PRINTER_NAME"
 

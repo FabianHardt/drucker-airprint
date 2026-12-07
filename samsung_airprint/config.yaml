@@ -1,5 +1,5 @@
 name: Samsung AirPrint
-version: "0.1.0"
+version: "0.1.1"
 slug: samsung_airprint
 description: AirPrint bridge for the Samsung Xpress C410W (CUPS + Samsung ULD via qemu)
 url: https://github.com/FabianHardt/drucker-airprint
