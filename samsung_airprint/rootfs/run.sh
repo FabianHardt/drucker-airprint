@@ -2,7 +2,7 @@
 set -euo pipefail
 
 OPTIONS=/data/options.json
-opt() { jq -r ".$1" "$OPTIONS"; }
+opt() { jq -r --arg k "$1" --arg d "${2-}" 'if has($k) then .[$k] else $d end' "$OPTIONS"; }
 
 PRINTER_URI=$(opt printer_uri)
 PRINTER_NAME=$(opt printer_name)
@@ -10,6 +10,8 @@ PRINTER_DESC=$(opt printer_description)
 PAGE_SIZE=$(opt page_size)
 MDNS_HOST=$(opt mdns_hostname)
 LOG_LEVEL=$(opt log_level)
+SUPPLY_LEVELS=$(opt report_supply_levels true)
+RETRY_JOBS=$(opt retry_failed_jobs false)
 PPD=/usr/share/cups/model/uld-samsung/Samsung_C410_Series.ppd
 
 if [[ "$PRINTER_URI" == *DRUCKER-IP* ]]; then
@@ -51,13 +53,32 @@ for _ in $(seq 30); do
     sleep 1
 done
 
+add_uri_param() {
+    [[ "$PRINTER_URI" == *"$1="* ]] && return
+    if [[ "$PRINTER_URI" == *\?* ]]; then
+        PRINTER_URI="${PRINTER_URI}&$1=$2"
+    else
+        PRINTER_URI="${PRINTER_URI%/}/?$1=$2"
+    fi
+}
+
+if [[ "$PRINTER_URI" == socket://* ]]; then
+    # If the printer resets the RAW connection instead of closing it, waiteof makes the
+    # socket backend report a retryable error and CUPS reprints the whole job.
+    add_uri_param waiteof false
+    [[ "$SUPPLY_LEVELS" == true ]] || add_uri_param snmp false
+fi
+
+[[ "$RETRY_JOBS" == true ]] && ERROR_POLICY=retry-job || ERROR_POLICY=abort-job
+
 lpadmin -x "$PRINTER_NAME" 2>/dev/null || true
 lpadmin -p "$PRINTER_NAME" -E \
     -D "$PRINTER_DESC" -L "Home Assistant" \
     -v "$PRINTER_URI" -P "$PPD" \
     -o printer-is-shared=true \
+    -o printer-error-policy="$ERROR_POLICY" \
     -o PageSize="$PAGE_SIZE" -o media="$PAGE_SIZE"
 lpadmin -d "$PRINTER_NAME"
 
-echo "[samsung_airprint] ${PRINTER_NAME} -> ${PRINTER_URI}, announced as ${MDNS_HOST}.local on ${IFACE}"
+echo "[samsung_airprint] ${PRINTER_NAME} -> ${PRINTER_URI} (error policy ${ERROR_POLICY}), announced as ${MDNS_HOST}.local on ${IFACE}"
 wait "$CUPSD_PID"
