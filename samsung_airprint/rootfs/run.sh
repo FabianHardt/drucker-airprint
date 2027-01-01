@@ -48,10 +48,17 @@ avahi-daemon --daemonize --no-chroot
 
 /usr/sbin/cupsd -f &
 CUPSD_PID=$!
+# lpstat -r exits 0 even when the scheduler is down, so only its output is usable.
+cups_ready() { [[ "$(LC_ALL=C lpstat -r 2>/dev/null)" == *"is running"* ]]; }
 for _ in $(seq 30); do
-    lpstat -r >/dev/null 2>&1 && break
+    cups_ready && break
+    kill -0 "$CUPSD_PID" 2>/dev/null || break
     sleep 1
 done
+if ! cups_ready; then
+    echo "[samsung_airprint] CUPS did not start, see the cupsd messages above" >&2
+    exit 1
+fi
 
 add_uri_param() {
     [[ "$PRINTER_URI" == *"$1="* ]] && return
